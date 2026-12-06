@@ -1,0 +1,11 @@
+{
+  "name": "agent-regression-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reproducible coding agent regression cases with local deterministic grading.",
+  "engines": { "node": ">=20" },
+  "bin": { "agent-regression-lab": "bin/lab.mjs" },
+  "scripts": { "test": "node --test", "lab": "node bin/lab.mjs" },
+  "license": "MIT"
+}

@@ -1,0 +1,17 @@
+name: Suggest a regression case
+description: Describe a reproducible mistake made by a coding agent.
+title: "[Case]: "
+body:
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened?
+      description: Describe the observed failure without private code or credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproducible task and expected behavior
+    validations:
+      required: true

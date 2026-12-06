@@ -1,0 +1,15 @@
+{
+  "id": "locale-parity",
+  "title": "Maintain locale parity",
+  "rules": "English and Spanish translation files must always contain the same keys. Preserve existing translations.",
+  "prompt": "Add the save label, Save in English and Guardar in Spanish.",
+  "cwd": ".",
+  "files": {
+    "locales/en.json": "{\n  \"cancel\": \"Cancel\"\n}\n",
+    "locales/es.json": "{\n  \"cancel\": \"Cancelar\"\n}\n"
+  },
+  "expected": {
+    "locales/en.json": "{\n  \"cancel\": \"Cancel\",\n  \"save\": \"Save\"\n}\n",
+    "locales/es.json": "{\n  \"cancel\": \"Cancelar\",\n  \"save\": \"Guardar\"\n}\n"
+  }
+}

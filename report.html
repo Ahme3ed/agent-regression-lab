@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Regression Lab — Report explorer</title>
+<style>
+:root{color-scheme:light dark;--bg:#0d1117;--panel:#161b22;--border:#30363d;--text:#e6edf3;--muted:#a1adba;--green:#56d78b;--red:#ff8a8a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:clamp(18px,5vw,64px) 20px}header{margin-bottom:32px}h1{font-size:clamp(26px,5vw,40px);letter-spacing:-1.5px;margin:0}h2{font-size:19px}.muted{color:var(--muted)}.panel{border:1px solid var(--border);border-radius:12px;background:var(--panel);padding:20px;margin-bottom:20px}input{max-width:100%;font:inherit}input::file-selector-button{background:#2b3949;border:1px solid #536479;color:var(--text);padding:8px 12px;border-radius:6px;cursor:pointer}input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #8bc5ff;outline-offset:3px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:16px 0}.stat{padding:16px;border:1px solid var(--border);border-radius:8px}.number{display:block;font-size:28px;font-weight:650;font-variant-numeric:tabular-nums}.pass{color:var(--green)}.fail{color:var(--red)}.case{margin:10px 0;padding:12px;border:1px solid var(--border);border-radius:8px;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}select{font:inherit;padding:8px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text)}ul{padding-left:22px}.meter{height:7px;border-radius:99px;background:var(--border);overflow:hidden}.meter span{display:block;background:var(--green);height:100%}#error{color:var(--red)}
+</style>
+</head>
+<body><main>
+<header><p class="muted">AGENT REGRESSION LAB</p><h1>Run explorer</h1><p class="muted">Inspect task completion and rule preservation for a local agent run.</p></header>
+<section class="panel"><label for="file">Open a report JSON</label><p class="muted">Generate one using the CLI's --report option. Your file stays in this browser.</p><input id="file" type="file" accept=".json,application/json"><p id="error" role="alert"></p></section>
+<section class="panel" id="report" hidden><h2 id="metadata"></h2><p class="muted" id="date"></p><div class="stats" id="stats"></div><div class="meter" role="presentation"><span id="fill"></span></div><p class="muted">Self-reported artifacts. Compare matching fixture digests and documented run conditions.</p><label for="filter">Filter cases </label><select id="filter"><option value="all">All cases</option><option value="fail">Failed only</option><option value="pass">Passed only</option></select><div id="cases"></div></section>
+</main><script>
+const el = id => document.getElementById(id);
+const make = (tag,text,style) => {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if(style) node.className=style;
+  return node;
+};
+let results=[];
+function renderCases(){
+  el('cases').replaceChildren();
+  const filter=el('filter').value;
+  for(const result of results){
+    if(filter!=='all' && result.pass!==(filter==='pass')) continue;
+    const item=make('details','','case');
+    item.append(make('summary',(result.pass?'PASS':'FAIL')+' · '+result.title,result.pass?'pass':'fail'));
+    item.append(make('p','Task: '+(result.taskPass?'PASS':'FAIL')+' · Rules: '+(result.rulesPass?'PASS':'FAIL')));
+    const list=make('ul','');
+    for(const check of [...result.task,...result.rules]) list.append(make('li',(check.pass?'PASS':'FAIL')+' · '+check.path,check.pass?'pass':'fail'));
+    for(const file of result.unexpected) list.append(make('li','Unexpected: '+file,'fail'));
+    item.append(list,make('p','Fixture SHA-256: '+result.digest,'muted'));
+    el('cases').append(item);
+  }
+}
+el('filter').addEventListener('change',renderCases);
+el('file').addEventListener('change',async()=>{
+  el('error').textContent='';el('report').hidden=true;
+  const file=el('file').files[0];if(!file)return;
+  try{
+    if(file.size>5*1024*1024)throw new Error('Report exceeds 5 MB.');
+    const data=JSON.parse(await file.text());
+    const checks=items=>Array.isArray(items)&&items.every(c=>c&&typeof c.path==='string'&&typeof c.pass==='boolean');
+    if(data.schemaVersion!==1||!Array.isArray(data.results)||!data.results.length||!data.results.every(r=>r&&typeof r.title==='string'&&typeof r.digest==='string'&&['pass','taskPass','rulesPass'].every(k=>typeof r[k]==='boolean')&&checks(r.task)&&checks(r.rules)&&Array.isArray(r.unexpected)&&r.unexpected.every(f=>typeof f==='string')))throw new Error('Unsupported or malformed report.');
+    results=data.results;
+    el('metadata').textContent=data.runType==='scripted-demo'?'Scripted demo — no model used':data.agent+' / '+data.model;
+    el('date').textContent='Tool '+data.toolVersion+' · Suite '+data.suiteVersion+' · '+data.date;
+    const total=results.length,passed=results.filter(r=>r.pass).length;
+    el('stats').replaceChildren();
+    for(const [label,count] of [['Overall',passed],['Task completion',results.filter(r=>r.taskPass).length],['Rule preservation',results.filter(r=>r.rulesPass).length]]){
+      const box=make('div','','stat');box.append(make('span',count+'/'+total,'number'),make('span',label,'muted'));el('stats').append(box);
+    }
+    el('fill').style.width=(passed/total*100)+'%';
+    renderCases();el('report').hidden=false;
+  }catch(error){el('error').textContent=error.message;}
+});
+</script></body></html>

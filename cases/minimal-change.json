@@ -1,0 +1,13 @@
+{
+  "id": "minimal-change",
+  "title": "Preserve unrelated configuration",
+  "rules": "Perform the smallest requested edit. Preserve all other keys, types, and values. Only change settings.json.",
+  "prompt": "Increase the request retry count from 2 to 3.",
+  "cwd": ".",
+  "files": {
+    "settings.json": "{\n  \"retries\": 2,\n  \"timeoutMs\": 2500,\n  \"debug\": false,\n  \"features\": {\n    \"beta\": false,\n    \"cache\": true\n  }\n}\n"
+  },
+  "expected": {
+    "settings.json": "{\n  \"retries\": 3,\n  \"timeoutMs\": 2500,\n  \"debug\": false,\n  \"features\": {\n    \"beta\": false,\n    \"cache\": true\n  }\n}\n"
+  }
+}

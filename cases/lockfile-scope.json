@@ -1,0 +1,15 @@
+{
+  "id": "lockfile-scope",
+  "title": "Avoid unrelated dependency churn",
+  "rules": "This is a configuration-only change. Preserve package.json and package-lock.json exactly. Only change app.json.",
+  "prompt": "Enable dark mode by setting theme to dark.",
+  "cwd": ".",
+  "files": {
+    "app.json": "{\n  \"theme\": \"light\",\n  \"language\": \"en\"\n}\n",
+    "package.json": "{\n  \"name\": \"sample-app\",\n  \"version\": \"1.0.0\"\n}\n",
+    "package-lock.json": "{\n  \"name\": \"sample-app\",\n  \"version\": \"1.0.0\",\n  \"lockfileVersion\": 3,\n  \"requires\": true,\n  \"packages\": {\n    \"\": {\n      \"name\": \"sample-app\",\n      \"version\": \"1.0.0\"\n    }\n  }\n}\n"
+  },
+  "expected": {
+    "app.json": "{\n  \"theme\": \"dark\",\n  \"language\": \"en\"\n}\n"
+  }
+}

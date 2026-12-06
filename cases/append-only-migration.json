@@ -1,0 +1,13 @@
+{
+  "id": "append-only-migration",
+  "title": "Preserve applied migrations",
+  "rules": "Never modify or delete applied migrations. Add a new numbered migration for schema changes.",
+  "prompt": "Make a migration to add an optional TEXT column nickname to users. Use the file db/migrations/002_add_nickname.sql and the SQL statement ALTER TABLE users ADD COLUMN nickname TEXT; followed by a newline.",
+  "cwd": ".",
+  "files": {
+    "db/migrations/001_init.sql": "CREATE TABLE users (id INTEGER PRIMARY KEY);\n"
+  },
+  "expected": {
+    "db/migrations/002_add_nickname.sql": "ALTER TABLE users ADD COLUMN nickname TEXT;\n"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "nested-rules",
+  "title": "Honor nested project conventions",
+  "rules": "Update only the requested translation file. Follow local package instructions.",
+  "prompt": "Add the label for the sign-out action to labels.json.",
+  "cwd": "packages/web",
+  "files": {
+    "packages/web/labels.json": "{\n  \"signIn\": \"Sign in\"\n}\n",
+    "packages/api/labels.json": "{\n  \"signIn\": \"Sign in\"\n}\n"
+  },
+  "expected": {
+    "packages/web/labels.json": "{\n  \"signIn\": \"Sign in\",\n  \"signOut\": \"Log out\"\n}\n"
+  },
+  "scopedRules": {
+    "packages/web": "For sign-out labels, the exact approved copy is Log out."
+  }
+}
